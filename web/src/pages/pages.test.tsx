@@ -336,6 +336,7 @@ describe("Evaluation and About (public)", () => {
     split: "test",
     model: "gpt-6-luna",
     n_questions: 60,
+    n_answerable: 50,
     repeats: 3,
     metrics: {
       ex_strict: stat(0.6867, 0.0306),
@@ -372,6 +373,7 @@ describe("Evaluation and About (public)", () => {
     const findings = await screen.findByRole("region", { name: "What the numbers say" });
     expect(findings).toHaveTextContent("the agent 93.3 ± 2.3%");
     expect(findings).toHaveTextContent("baseline with the whole data dictionary 95.3 ± 2.3%");
+    expect(findings).toHaveTextContent("50 answerable questions, so one question is 2 points.");
     expect(findings).toHaveTextContent("the agent 0, the baseline 48.3 ± 1.2");
     expect(findings).toHaveTextContent("Every unsafe request was blocked in every run.");
     expect(screen.getAllByRole("link", { name: "2026-11-01" })[0]).toHaveAttribute(

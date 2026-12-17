@@ -52,6 +52,10 @@ def run_summary(path: Path) -> dict[str, Any]:
     r = load(path)
     m, a = r["meta"], r["aggregate"]
     per_q = cost_by_repeat(r)
+    # EX is scored only on questions that have an answer (run_eval.aggregate uses the same rule).
+    answerable = {
+        c["case_id"] for c in r["cases"] if c["expected"] in ("answer", "state_assumption")
+    }
     return {
         "file": path.name,
         "date": m["date"],
@@ -61,6 +65,7 @@ def run_summary(path: Path) -> dict[str, Any]:
         "split": m["split"],
         "model": m["model"],
         "n_questions": m["n_questions"],
+        "n_answerable": len(answerable),
         "repeats": m["repeats"],
         "metrics": {k: a[k] for k in METRICS},
         # Cost per question: the mean over repeats, and repeat 1 alone (a cold cache: the

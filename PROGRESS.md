@@ -32,7 +32,6 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 ## Open issues
 
 - The first CI run on GitHub (run 41382216337, commit `78109c4`) hung in the Playwright smoke test after every other step passed; fixed in `390f95a` (D045); run 41386054419 on that commit is green. Run 1 may still show as running until GitHub's 6-hour job limit, unless Baron cancels it in the Actions tab.
-- Local `web/node_modules` is incomplete: an `npm ci` on 2026-11-02 was blocked by a Vite dev server left running since 2026-10-30 (PID 32376, port 5173). Baron stops it, then runs `uv run poe web-install`. Until then `poe web-check` and `poe web-e2e` can't run locally.
 - Rate limits live in memory in one API process (D032): fine for one container, not for several instances.
 - Sessions are stateless JWTs: sign-out clears the cookie, but a copied token stays valid until it expires (8 h, D033).
 - The function allow-list (D014) may refuse a legitimate function the agent needs; watch for `forbidden_function` errors in the Phase 3/4 eval and add functions deliberately.
@@ -41,12 +40,12 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 - The no-data refusal rule (D040) over-fired once on test (t010, a partly covered year) and the agent once grouped by `region_id` for a city question (t018). Add dev cases for both before any fix (D044).
 - The answer step writes its prompt to the cache and never reads it back (it contains the result rows): $0.0318 of the agent's $0.0912 on test (re-priced, D053). A cache-friendlier answer prompt is a possible saving, not measured.
 - The embedding model downloads from Hugging Face on the first `index-build` (unauthenticated; ~220 MB). On Windows, huggingface_hub warns that symlinks are unsupported; the poe tasks silence the warning and caching still works.
-- **Recurring (2026-10-29, 2026-10-30, 2026-11-11):** Docker Desktop 4.80 on this machine crashed at startup because of leftover AF_UNIX socket files that Windows refuses to delete (error 1920). Workaround used on 2026-10-29: quit Docker Desktop and rename the folders aside: `%LOCALAPPDATA%\Docker\run` and `%LOCALAPPDATA%\docker-secrets-engine` (now `*.stale-20261029*`). They can be deleted after a reboot. If Docker fails to start again with "The file cannot be accessed by the system", repeat that. Quitting Docker Desktop normally (not killing it) should avoid it, but it happened again on 2026-10-30 after a normal session end (folders renamed to `*.stale-20261030`), and on 2026-11-11 (`*.stale-20261111`). The crash is in Docker's "Inference manager" (Docker Model Runner); turning that feature off in Docker Desktop settings may stop it. That is Baron's call, since it changes his Docker configuration.
+- **Recurring (2026-10-29, 2026-10-30, 2026-11-11, 2026-12-16):** Docker Desktop 4.80 on this machine crashed at startup because of leftover AF_UNIX socket files that Windows refuses to delete (error 1920). Workaround used on 2026-10-29: quit Docker Desktop and rename the folders aside: `%LOCALAPPDATA%\Docker\run` and `%LOCALAPPDATA%\docker-secrets-engine` (now `*.stale-20261029*`). They can be deleted after a reboot. If Docker fails to start again with "The file cannot be accessed by the system", repeat that. Quitting Docker Desktop normally (not killing it) should avoid it, but it happened again on 2026-10-30 after a normal session end (folders renamed to `*.stale-20261030`), on 2026-11-11 (`*.stale-20261111`), and on 2026-12-16 (`*.stale-20261216`). The crash is in Docker's "Inference manager" (Docker Model Runner); turning that feature off in Docker Desktop settings may stop it. That is Baron's call, since it changes his Docker configuration.
 
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Push the Phase 9 commits (needs his OK), so the README's clone command gets `poe setup` and `poe demo`.
+1. Push the 2026-12-17 web fixes (needs his OK), then update the server (DEPLOYMENT.md), so the live site gets them.
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -58,6 +57,13 @@ Server housekeeping, Baron's to do when he wants: AWS Free plan credits and the 
 ## Session log
 
 _(newest first: date, what was done, decisions, issues)_
+
+### 2026-12-17: two small web fixes
+
+- **Evaluation page:** it said one question is 1.7 points of EX (1 of 60). EX is scored on the 50 answerable questions, so it is 2 points, as EVAL_RESULTS.md and the README already said. `eval/summary.py` now counts `n_answerable` from each result file, and the page uses it. No metric changed.
+- **Phone width:** a result was about 410 px wide on a 390 px screen, because a long step note widened the result grid (Ask, History, and Recorded runs share it). Fixed in `RunResult.tsx`; chart labels now wrap (`ChartView.tsx`), since the correct width made neighbours touch. New Playwright smoke test at 390 px: it failed at 410 before the fix. `recorded-answer-mobile-375.png` retaken (a replayed run, no model call).
+- **Verified:** `poe check` (796 passed), `poe web-check` (32 tests), `poe web-e2e` (2 passed). Not pushed, not deployed.
+- The local study guide (not in git) has screenshots, folder trees, code, and terminal output, and was rebuilt with these fixes.
 
 ### 2026-11-11: Phase 9 done (portfolio packaging)
 

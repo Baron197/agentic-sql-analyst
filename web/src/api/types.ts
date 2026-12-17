@@ -37,6 +37,7 @@ export interface EvalRun {
   split: string;
   model: string;
   n_questions: number;
+  n_answerable: number; // the questions EX is scored on
   repeats: number;
   metrics: Record<string, Stat>;
   cost_per_question_usd: Stat;

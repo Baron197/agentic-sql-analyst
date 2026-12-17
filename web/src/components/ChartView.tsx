@@ -5,10 +5,12 @@ import {
   Line,
   LineChart,
   ResponsiveContainer,
+  Text,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import type { XAxisTickContentProps } from "recharts";
 
 import { formatAxis, formatCell } from "../lib/format";
 
@@ -16,6 +18,22 @@ import { formatAxis, formatCell } from "../lib/format";
 const ACCENT = "#34d399";
 const GRID = "rgba(148, 168, 156, 0.12)";
 const TICK = { fill: "#8a9b90", fontSize: 11 };
+
+/** A label that wraps at its share of the axis, so neighbours don't touch on a phone. */
+function WrappedTick({ x, y, width, visibleTicksCount, payload }: XAxisTickContentProps) {
+  return (
+    <Text
+      {...TICK}
+      x={x}
+      y={y}
+      width={Number(width) / visibleTicksCount - 6}
+      textAnchor="middle"
+      verticalAnchor="start"
+    >
+      {String(payload.value)}
+    </Text>
+  );
+}
 
 interface Props {
   type: "bar" | "line";
@@ -40,13 +58,13 @@ export default function ChartView({ type, data, yLabel }: Props) {
   const xAxis = (
     <XAxis
       dataKey="x"
-      tick={TICK}
+      tick={many ? TICK : WrappedTick}
       tickLine={false}
       axisLine={{ stroke: GRID }}
       interval={many ? "preserveStartEnd" : 0}
       angle={many && type === "bar" ? -35 : 0}
       textAnchor={many && type === "bar" ? "end" : "middle"}
-      height={many && type === "bar" ? 70 : 30}
+      height={many && type === "bar" ? 70 : 36}
     />
   );
   const yAxis = (

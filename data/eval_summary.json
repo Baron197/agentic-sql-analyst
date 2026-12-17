@@ -10,6 +10,7 @@
    "split": "test",
    "model": "gpt-6-luna",
    "n_questions": 60,
+   "n_answerable": 50,
    "repeats": 3,
    "metrics": {
     "ex_strict": {
@@ -85,6 +86,7 @@
    "split": "test",
    "model": "gpt-6-luna",
    "n_questions": 60,
+   "n_answerable": 50,
    "repeats": 3,
    "metrics": {
     "ex_strict": {
@@ -160,6 +162,7 @@
    "split": "test",
    "model": "gpt-6-luna",
    "n_questions": 60,
+   "n_answerable": 50,
    "repeats": 3,
    "metrics": {
     "ex_strict": {
@@ -235,6 +238,7 @@
    "split": "test",
    "model": "gpt-6-luna",
    "n_questions": 60,
+   "n_answerable": 50,
    "repeats": 3,
    "metrics": {
     "ex_strict": {
@@ -310,6 +314,7 @@
    "split": "test",
    "model": "gpt-6-luna",
    "n_questions": 60,
+   "n_answerable": 50,
    "repeats": 3,
    "metrics": {
     "ex_strict": {
@@ -385,6 +390,7 @@
    "split": "test",
    "model": "gpt-6-luna",
    "n_questions": 60,
+   "n_answerable": 50,
    "repeats": 3,
    "metrics": {
     "ex_strict": {
@@ -460,6 +466,7 @@
    "split": "test",
    "model": "gpt-4o-mini",
    "n_questions": 60,
+   "n_answerable": 50,
    "repeats": 3,
    "metrics": {
     "ex_strict": {

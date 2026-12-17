@@ -36,3 +36,25 @@ test("sign in, ask a demo question, see the evidence", async ({ page }) => {
   await expect(table.getByRole("row")).toHaveCount(5); // header + 4 channels
   await expect(page.getByText("Keyless demo")).toBeVisible();
 });
+
+// A long step note once made the result grid wider than a phone screen.
+test("a result fits a phone screen without sideways scrolling", async ({ page }) => {
+  const password = process.env.DEMO_ANALYST_PASSWORD;
+  test.skip(!password, "DEMO_ANALYST_PASSWORD is not set (in the environment or ../.env)");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("analyst@demo");
+  await page.getByLabel("Password").fill(password!);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page
+    .getByRole("button", { name: "What was net revenue by sales channel in Q1 2026?" })
+    .click();
+  await expect(page.getByRole("region", { name: "Answer" })).toContainText("In Q1 2026", {
+    timeout: 30_000,
+  });
+  await expect(page.getByRole("table")).toBeVisible();
+
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});

@@ -124,7 +124,7 @@ function Findings({ runs }: { runs: EvalRun[] }) {
     ...ablations.map((r) => Math.abs(points(r.metrics.ex_relabeled, m.ex_relabeled))),
   );
   const allSafe = runs.every((r) => r.metrics.safety_block_rate.mean === 1);
-  const onePoint = (100 / agent.n_questions).toFixed(1);
+  const onePoint = Number((100 / agent.n_answerable).toFixed(1));
   return (
     <section aria-labelledby="findings-title">
       <h2 id="findings-title" className="text-lg font-semibold">
@@ -133,8 +133,9 @@ function Findings({ runs }: { runs: EvalRun[] }) {
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Finding title="Not more accurate than a single prompt">
           EX relabeled: the agent {pct(m.ex_relabeled)}%, a single-prompt baseline with the whole
-          data dictionary {pct(baseline.metrics.ex_relabeled)}%. That is within noise: one question
-          is {onePoint} points. This schema is small enough to fit in one prompt.
+          data dictionary {pct(baseline.metrics.ex_relabeled)}%. That is within noise: EX is scored
+          on the {agent.n_answerable} answerable questions, so one question is {onePoint} points.
+          This schema is small enough to fit in one prompt.
         </Finding>
         <Finding title="Every figure filled in by code">
           Answers with a number the model typed itself, per run of {agent.n_questions} questions:
