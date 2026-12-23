@@ -70,15 +70,15 @@ Reference data (calendar, regions, channels, categories, products, suppliers, pr
 
 ### The API (Phase 5)
 
-- **Sign-in.** Passwords are argon2id hashes in `app.users`. A wrong password and an unknown email get the same answer and take the same time (a dummy hash is verified). Five failed attempts per email per minute lock that email for the rest of the minute.
+- **Sign-in.** Passwords are argon2id hashes in `app.users`. A wrong password and an unknown email get the same answer and take the same time (a dummy hash is verified). Five failed attempts per email per minute lock that email for the rest of the minute. At most two password checks run at once (each uses 64 MiB); a sign-in that waits more than a second gets a 503 (D056).
 - **Session.** A JWT (HS256, `JWT_SECRET`) in an `httpOnly`, `SameSite=Lax` cookie (`Secure` when `COOKIE_SECURE=true`), valid for 8 hours. It carries only the user id; the role and region scope are read from `app.users` on every request, so the browser cannot choose its scope. Sign-out clears the cookie; a copied token stays valid until it expires (no server-side revocation list).
 - **Cross-site requests.** `SameSite=Lax` keeps the cookie off cross-site POSTs, and the API accepts JSON bodies only.
 - **Run history.** `GET /api/runs` and `/api/runs/{id}` filter by the signed-in user; another user's run is a 404, the same as a missing one.
 - **Run store role.** `app_writer` can read `app.users` and insert into `app.runs`, nothing else: no update or delete, and no access to `analytics`, `core`, `rls`, or `retrieval`. `nlq_reader` stays read-only and cannot read `app`.
-- **Spend.** In front of every question: the kill switch (`LIVE_MODE_ENABLED=false` with a paid provider configured → 503), the per-user rate limit (`RATE_LIMIT_PER_MINUTE`: 10 per minute locally, 5 on the public demo → 429), and the daily budget (`DAILY_BUDGET_USD`, summed over today's stored runs in WIB → 429). Questions already running when the budget is reached still finish, so the cap can be overshot by at most one run's budget ($0.05) per question in flight.
+- **Spend.** In front of every question: the kill switch (`LIVE_MODE_ENABLED=false` with a paid provider configured → 503), the per-user rate limit (`RATE_LIMIT_PER_MINUTE`: 10 per minute locally, 5 on the public demo → 429), and the daily budget (`DAILY_BUDGET_USD`, summed over today's stored runs in WIB → 429). A run counts even if the visitor closes the page or a step crashes (D055). Questions already running when the budget is reached still finish, so the cap can be overshot by at most one run's budget ($0.05) per question in flight.
 - **Demo sign-in.** `POST /api/auth/demo` exists only with `DEMO_LOGIN_ENABLED=true` (the public demo); otherwise it is a 404. It signs in as a seeded demo user, so no password is shown in the page (D036).
 - **Web app.** The session cookie is never readable by scripts. React escapes all text it renders (no raw HTML anywhere), so result rows can't inject markup. CSV downloads prefix cells starting with `=`, `+`, `-`, or `@` with `'` so spreadsheets don't run them as formulas (Vitest: `web/src/lib/lib.test.ts`). Fonts and scripts are self-hosted: the app loads nothing from third-party origins.
-- **Logs.** One JSON line per request (request id, path, status, latency, user id, run id). Questions, answers, passwords, cookies, and tokens are never logged.
+- **Logs.** One JSON line per request (request id, path, status, latency, user id, run id). Questions, answers, passwords, cookies, and tokens are never logged. An exception is logged as its type and place in the code, without its message.
 
 Demo scopes (users seeded by `poe app-setup`): `analyst@demo` = `all`; `manager.jakarta@demo` = the Jabodetabek region group (region IDs 1-5: Jakarta, Bogor, Depok, Tangerang, Bekasi).
 
@@ -117,6 +117,9 @@ Every threat maps to at least one test. Paths are relative to `backend/tests/`; 
 | Reading another user's question history | API | `api/test_runs_and_reference.py::test_runs_are_stored_and_listed_for_their_owner_only` |
 | The API's run-store login reads data or rewrites history | role design | `api/test_runs_and_reference.py::test_the_run_store_role_can_only_read_users_and_append_runs` |
 | Abuse of the public API: flooding, overspending, an emergency stop | 8 | `api/test_limits.py::test_rate_limit_per_user`, `api/test_limits.py::test_daily_budget_cap_returns_429`, `api/test_limits.py::test_kill_switch_returns_503_when_a_paid_model_is_configured`, `api/test_limits.py::test_sliding_window_limiter_forgets_old_hits` |
+| Spending past the daily budget by dropping the connection, or through a crashed run | 8 | `api/test_streaming.py::test_a_dropped_stream_still_finishes_and_stores_the_run`, `api/test_streaming.py::test_a_crash_ends_the_stream_with_a_generic_error_and_stores_the_run`, `agent/test_graph.py::test_a_run_that_crashes_is_stored_with_its_model_calls_then_raises` |
+| Using up the server's memory with a burst of sign-ins | API auth | `api/test_limits.py::test_password_checks_at_once_are_capped`, `api/test_limits.py::test_limiter_drops_keys_with_no_recent_hit` |
+| Questions or result values leaking into the logs through error messages | API | `api/test_logs.py::test_a_failed_request_is_logged_with_type_and_place_but_no_message` |
 | Runaway cost or loops (LLM calls, tokens, wall time, repairs) | 8 | `agent/test_nodes.py::test_budget_limits`, `agent/test_graph.py::test_llm_call_limit_stops_before_the_answer_call_and_returns_the_table`, `agent/test_graph.py::test_token_limit_stops_the_run`, `agent/test_graph.py::test_time_limit_stops_the_run_cleanly`, `agent/test_graph.py::test_repairs_are_capped_then_the_run_ends_with_an_error` |
 
 ### Threats covered in later phases

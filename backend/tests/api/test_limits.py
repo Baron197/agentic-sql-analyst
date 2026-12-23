@@ -2,8 +2,10 @@
 
 import psycopg
 import pytest
+from fastapi import HTTPException
 
 from backend.tests.api.conftest import ANALYST, MANAGER, sign_in
+from sql_analyst.api import auth
 from sql_analyst.api.ratelimit import SlidingWindowLimiter
 from sql_analyst.config import get_settings
 
@@ -79,3 +81,29 @@ def test_sliding_window_limiter_forgets_old_hits():
     assert not limiter.allow("a") and limiter.retry_after_s("a") == 1
     now[0] = 60.0
     assert limiter.allow("a")
+
+
+def test_limiter_drops_keys_with_no_recent_hit():
+    """Made-up emails must not pile up in memory."""
+    now = [0.0]
+    limiter = SlidingWindowLimiter(2, window_s=60, clock=lambda: now[0])
+    for i in range(50):
+        limiter.hit(f"{i}@example.com")
+    now[0] = 61.0
+    limiter.hit("new@example.com")
+    assert list(limiter._hits) == ["new@example.com"]
+
+
+def test_password_checks_at_once_are_capped(monkeypatch):
+    """Each check uses 64 MiB, so a burst of sign-ins must be turned away, not run (D056)."""
+    monkeypatch.setattr(auth, "PASSWORD_CHECK_WAIT_S", 0.01)
+    for _ in range(auth.MAX_PASSWORD_CHECKS):
+        assert auth._password_checks.acquire(timeout=1)
+    try:
+        with pytest.raises(HTTPException) as e:
+            auth.verify_password(None, "x")
+        assert e.value.status_code == 503 and e.value.detail["code"] == "sign_in_busy"
+    finally:
+        for _ in range(auth.MAX_PASSWORD_CHECKS):
+            auth._password_checks.release()
+    assert auth.verify_password(None, "x") is False  # released: works again

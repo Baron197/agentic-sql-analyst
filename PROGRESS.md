@@ -40,12 +40,14 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 - The no-data refusal rule (D040) over-fired once on test (t010, a partly covered year) and the agent once grouped by `region_id` for a city question (t018). Add dev cases for both before any fix (D044).
 - The answer step writes its prompt to the cache and never reads it back (it contains the result rows): $0.0318 of the agent's $0.0912 on test (re-priced, D053). A cache-friendlier answer prompt is a possible saving, not measured.
 - The embedding model downloads from Hugging Face on the first `index-build` (unauthenticated; ~220 MB). On Windows, huggingface_hub warns that symlinks are unsupported; the poe tasks silence the warning and caching still works.
-- **Recurring (2026-10-29, 2026-10-30, 2026-11-11, 2026-12-16):** Docker Desktop 4.80 on this machine crashed at startup because of leftover AF_UNIX socket files that Windows refuses to delete (error 1920). Workaround used on 2026-10-29: quit Docker Desktop and rename the folders aside: `%LOCALAPPDATA%\Docker\run` and `%LOCALAPPDATA%\docker-secrets-engine` (now `*.stale-20261029*`). They can be deleted after a reboot. If Docker fails to start again with "The file cannot be accessed by the system", repeat that. Quitting Docker Desktop normally (not killing it) should avoid it, but it happened again on 2026-10-30 after a normal session end (folders renamed to `*.stale-20261030`), on 2026-11-11 (`*.stale-20261111`), and on 2026-12-16 (`*.stale-20261216`). The crash is in Docker's "Inference manager" (Docker Model Runner); turning that feature off in Docker Desktop settings may stop it. That is Baron's call, since it changes his Docker configuration.
+- **Recurring (2026-10-29, 2026-10-30, 2026-11-11, 2026-12-16, 2026-12-23):** Docker Desktop 4.80 on this machine crashed at startup because of leftover AF_UNIX socket files that Windows refuses to delete (error 1920). Workaround used on 2026-10-29: quit Docker Desktop and rename the folders aside: `%LOCALAPPDATA%\Docker\run` and `%LOCALAPPDATA%\docker-secrets-engine` (now `*.stale-20261029*`). They can be deleted after a reboot. If Docker fails to start again with "The file cannot be accessed by the system", repeat that. Quitting Docker Desktop normally (not killing it) should avoid it, but it happened again on 2026-10-30 after a normal session end (folders renamed to `*.stale-20261030`), on 2026-11-11 (`*.stale-20261111`), on 2026-12-16 (`*.stale-20261216`), and on 2026-12-23 (`*.stale-20261223`). The crash is in Docker's "Inference manager" (Docker Model Runner); turning that feature off in Docker Desktop settings may stop it. That is Baron's call, since it changes his Docker configuration.
+
+- `orjson` 3.13.0 and `pillow` 13.0.0 (both indirect: LangGraph/LangSmith and fastembed) have published advisories with no fixed release on 2026-12-23. Upgrade when one appears; Dependabot will propose it.
 
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Push the 2026-12-17 web fixes (needs his OK), then update the server (DEPLOYMENT.md), so the live site gets them.
+1. Push the 2026-12-23 fixes (needs his OK), then update the server (DEPLOYMENT.md, "Deploy a new version"), so the live site gets them. If SSH times out, his home IP changed: set the SSH rule of the `launch-wizard-2` security group to "My IP" again. No `.env` change or re-seed is needed.
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -57,6 +59,15 @@ Server housekeeping, Baron's to do when he wants: AWS Free plan credits and the 
 ## Session log
 
 _(newest first: date, what was done, decisions, issues)_
+
+### 2026-12-23: project review and fixes
+
+- **Live site updated by Baron** to `b48e321`; the free smoke test passed (7 checks) and `/api/eval-summary` has `n_answerable`.
+- **Daily budget (D055):** a run whose visitor left mid-answer, or that crashed, was not stored, so its paid calls were not counted. The stream now always finishes the run, and a crashed run is stored as an error. Reproduced before the fix and checked after it with a stand-in model; no paid call.
+- **Sign-in memory (D056):** at most two argon2 checks (64 MiB each) at once, else 503; the in-memory limiter forgets old keys.
+- **Logs:** an exception is logged as its type and place in our code (it was the last traceback line, which hid the cause under LangGraph); a request that fails with an unhandled error now has a log line too.
+- **Dependencies:** `filelock`, `opentelemetry-api`, and the npm lockfile upgraded; `npm audit` reports 0. `.github/dependabot.yml` added (monthly, grouped).
+- **Verified:** lint, 802 Python tests with `REQUIRE_DB=1` (none skipped), `poe web-check` (32 tests), `poe web-e2e`. The production images were not rebuilt locally; CI builds them after the push. Not pushed, not deployed.
 
 ### 2026-12-17: two small web fixes
 

@@ -1,0 +1,19 @@
+# Monthly grouped update PRs, plus security PRs as soon as an advisory has a fix (if Dependabot
+# security updates are on in the repo settings). CI runs on each PR; nothing merges by itself.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      python: { patterns: ["*"], update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    groups:
+      web: { patterns: ["*"], update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }

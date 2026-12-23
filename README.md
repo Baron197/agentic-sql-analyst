@@ -99,7 +99,7 @@ uv run poe                # every task
 
 ## Design decisions and trade-offs
 
-Every non-obvious choice is in [docs/DECISIONS.md](docs/DECISIONS.md) (54 entries, each with the alternatives considered). The main ones:
+Every non-obvious choice is in [docs/DECISIONS.md](docs/DECISIONS.md) (56 entries, each with the alternatives considered). The main ones:
 
 - **Safety and evaluation before the agent.** The validator, read-only role, and row-level security were built and attacked before any model code; the eval harness and a single-prompt baseline came before the agent, so every agent feature was measured against it.
 - **Row-level security in Postgres, not in the prompt** (D012, D013). The region scope is HMAC-signed per transaction, so even SQL that slipped past every other layer sees only its own region. A missing or forged scope returns zero rows.

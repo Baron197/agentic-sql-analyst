@@ -19,6 +19,11 @@ class SlidingWindowLimiter:
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
 
+    def _forget_expired(self, now: float) -> None:
+        """Drop keys with no recent hit, so made-up emails can't fill the memory."""
+        for key in [k for k, h in self._hits.items() if not h or now - h[-1] >= self.window_s]:
+            del self._hits[key]
+
     def _prune(self, key: str, now: float) -> deque[float]:
         hits = self._hits[key]
         while hits and now - hits[0] >= self.window_s:
@@ -29,6 +34,7 @@ class SlidingWindowLimiter:
         """Count one hit for `key` if it is under the limit; False (not counted) otherwise."""
         with self._lock:
             now = self.clock()
+            self._forget_expired(now)
             hits = self._prune(key, now)
             if len(hits) >= self.limit:
                 return False
@@ -43,6 +49,7 @@ class SlidingWindowLimiter:
     def hit(self, key: str) -> None:
         with self._lock:
             now = self.clock()
+            self._forget_expired(now)
             self._prune(key, now).append(now)
 
     def retry_after_s(self, key: str) -> int:

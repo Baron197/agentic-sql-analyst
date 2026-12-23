@@ -9,6 +9,7 @@ template goes back to write_answer once. Every edge passes through the budget gu
 which sends the run to budget_stop -> finalize when a limit is reached.
 """
 
+import logging
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -26,6 +27,8 @@ from sql_analyst.agent.nodes.sql import execute, generate_sql, validate_sql
 from sql_analyst.agent.state import AgentState
 from sql_analyst.observability import NodeEvent
 from sql_analyst.safety.scope import UserScope
+
+log = logging.getLogger("sql_analyst.api")
 
 Node = Callable[[AgentState, AgentDeps], dict[str, Any]]
 
@@ -114,23 +117,42 @@ class Agent:
         )
 
     def ask(self, question: str, user: UserScope, session_id: str | None = None) -> AgentResult:
-        start = self._start(question, user, session_id)
-        out = self.graph.invoke(start, config={"recursion_limit": 60})
-        return out["response"]
+        *_, result = self.stream(question, user, session_id)
+        assert isinstance(result, AgentResult)
+        return result
 
     def stream(
         self, question: str, user: UserScope, session_id: str | None = None
     ) -> Iterator[NodeEvent | AgentResult]:
-        """Yield each node's NodeEvent as soon as the node finishes, then the AgentResult."""
+        """Yield each node's NodeEvent as soon as the node finishes, then the AgentResult.
+
+        A node that raises unexpectedly never reaches finalize, so the run is stored here
+        before the error is raised again: its model calls were paid for and must count
+        toward the daily budget (D055).
+        """
+        state = self._start(question, user, session_id)
         result: AgentResult | None = None
-        for chunk in self.graph.stream(
-            self._start(question, user, session_id),
-            config={"recursion_limit": 60},
-            stream_mode="updates",
-        ):
-            for update in chunk.values():
-                yield update["trace"][-1]
-                result = update.get("response", result)
+        try:
+            for chunk in self.graph.stream(
+                state, config={"recursion_limit": 60}, stream_mode="updates"
+            ):
+                for update in chunk.values():
+                    state.llm_calls = state.llm_calls + update.get("llm_calls", [])
+                    state.trace = state.trace + update["trace"]
+                    result = update.get("response", result)
+                    yield update["trace"][-1]
+        except Exception as e:
+            if result is None:
+                self._store_crashed(state, e)
+            raise
         if result is None:  # finalize always runs; this would be a graph bug
             raise RuntimeError("The agent finished without a result.")
         yield result
+
+    def _store_crashed(self, state: AgentState, error: Exception) -> None:
+        state.status = "error"
+        state.error = f"internal_error: {type(error).__name__}"  # the message may hold data
+        try:
+            finalize(state, self.deps)
+        except Exception:  # e.g. the run store is down: report the first error, not this one
+            log.exception("crashed run not stored", extra={"run_id": state.run_id})

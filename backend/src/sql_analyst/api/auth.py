@@ -8,6 +8,7 @@ and the API only accepts JSON bodies, so other sites cannot post questions as th
 Sign-out clears the cookie; a copied token stays valid until it expires (SESSION_HOURS).
 """
 
+import threading
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -25,12 +26,28 @@ _HASHER = PasswordHasher()
 # Verified when the email is unknown, so both failures take the same time.
 _DUMMY_HASH = _HASHER.hash("not-a-real-password")
 
+# Each argon2 check uses 64 MiB. Without a cap, a burst of sign-ins (a new email each time,
+# so the per-email limit never applies) could use up the API container's memory (D056).
+MAX_PASSWORD_CHECKS = 2
+PASSWORD_CHECK_WAIT_S = 1.0
+_password_checks = threading.BoundedSemaphore(MAX_PASSWORD_CHECKS)
+
 
 def verify_password(user: StoredUser | None, password: str) -> bool:
+    """Check a password; 503 if too many checks are already running."""
+    if not _password_checks.acquire(timeout=PASSWORD_CHECK_WAIT_S):
+        raise api_error(
+            503,
+            "sign_in_busy",
+            "Too many people are signing in right now. Try again in a moment.",
+            {"Retry-After": "2"},
+        )
     try:
         return _HASHER.verify(user.password_hash if user else _DUMMY_HASH, password) and bool(user)
     except (VerificationError, InvalidHashError):
         return False
+    finally:
+        _password_checks.release()
 
 
 def issue_token(user_id: str, res: Resources, session_id: str | None = None) -> str:

@@ -6,6 +6,8 @@ unanswerable refusal, budget stop, and grounding rejection; plus their edge case
 
 import json
 
+import pytest
+
 from backend.tests.agent.conftest import (
     ANALYST,
     BY_CHANNEL_SQL,
@@ -338,3 +340,18 @@ def test_unsafe_refusals_never_carry_suggestions():
     draft = SQLDraft(decision="refuse_unsafe", reason="x", suggestions=["How many orders in 2025?"])
     r = make_agent(ScriptedLLM({SQLDraft: [draft]})).ask("Join orders to raw customers", ANALYST)
     assert r.status == "refused" and r.suggestions == []
+
+
+# ------------------------------------------------------------------ crashes
+def test_a_run_that_crashes_is_stored_with_its_model_calls_then_raises(run_store):
+    """The model call was paid for, so it must count toward the daily budget (D055)."""
+    llm = ScriptedLLM({SQLDraft: [_sql()]})
+    executor = StubExecutor(RuntimeError("row value 'secret'"))
+    with pytest.raises(RuntimeError):
+        make_agent(llm, executor, run_store=run_store).ask("How many orders?", ANALYST)
+
+    (path,) = run_store.directory.glob("*.jsonl")
+    (record,) = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert record["status"] == "error" and record["usage"]["llm_calls"] == 1
+    assert record["error"] == "internal_error: RuntimeError"  # the type only, never the message
+    assert "generate_sql" in [e["node"] for e in record["trace"]]

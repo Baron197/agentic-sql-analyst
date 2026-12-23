@@ -445,3 +445,18 @@ Short entries, newest last: context, decision, why, alternatives considered.
 - **Decision:** keep Sydney. The cost table now quotes Sydney prices, from AWS's own price data published 2026-11-10: `t4g.small` $0.0212/hour, gp3 $0.096/GB-month, public IPv4 $0.005/hour. These equal the Singapore figures, so the monthly total (≈ $21 for the server) is unchanged.
 - **Why:** the same price, and an answer already takes seconds of model calls (15.3 s for the end-to-end check, with two calls), so the extra network distance from Indonesia matters little. Not measured.
 - **Alternatives:** move to Singapore or Jakarta (a new instance, Elastic IP and DNS change for no measurable gain).
+
+## D055: Every run is stored, even when the visitor leaves or a step crashes (2026-12-23)
+
+- **Context:** a run was stored only in `finalize`. When a visitor closed the page mid-answer, the stream stopped before that node, so model calls already paid for were missing from `app.runs` and from the daily budget. The same happened when a node raised an unexpected error. Reproduced locally with a stand-in model that reported a cost: one paid call, no stored run.
+- **Decision:** the stream runs the agent in its own thread, which always finishes the run; the response only reads events from a queue. If a node crashes, `Agent.stream` stores the run as an error with the model calls made so far, then raises the error again.
+- **Why:** the daily cap is only a cap if every paid call is counted. A visitor who comes back also finds the answer in History.
+- **Limits:** a server stop in the middle of a run still loses that run, as does a crash inside the same step as the model call.
+- **Alternatives:** stop the run when the visitor leaves and store a partial one (saves at most the remaining calls, but depends on when the server notices the disconnect); reserve each run's maximum cost up front (blocks visitors long before the budget is really used).
+
+## D056: At most two password checks at once (2026-12-23)
+
+- **Context:** each argon2id check uses 64 MiB. The failure limit is per email, so a burst of sign-ins with different emails was not limited, and the API container has 1 GB.
+- **Decision:** a semaphore allows two checks at a time. A sign-in that waits more than one second gets a 503 `sign_in_busy` with `Retry-After`. The in-memory limiter also forgets keys with no recent hit.
+- **Why:** it bounds the memory whatever the source of the requests, without weakening the hash. The public demo uses one-click sign-in, which checks no password, so visitors are not affected.
+- **Alternatives:** a limit per IP address (needs trusted proxy headers, and an attacker can use many addresses); cheaper argon2 settings (weaker hashes).
