@@ -47,7 +47,7 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Look through the 6 pull requests Dependabot opened on 2026-12-24 (rapidfuzz 4, jsdom 31, and jest-dom 8 are major versions; the rapidfuzz one showed 2 of 3 CI jobs passed). Merge only green ones, with his OK. Its npm job also fails: the log needs his GitHub login. Unconfirmed guess: it tries to raise TypeScript, which is pinned to 6.0 (D037); if so, add an `ignore` rule to `.github/dependabot.yml`.
+1. Push the dependency updates (needs his OK), check CI, then update the server the usual way (build and up; no `.env` change or re-seed). Dependabot should then close its pull requests 1-5. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", but the same stack started and passed the smoke test locally. Re-run its failed job; if it fails again, read the log (needs his GitHub login).
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -59,6 +59,13 @@ Server housekeeping, Baron's to do when he wants: AWS Free plan credits and the 
 ## Session log
 
 _(newest first: date, what was done, decisions, issues)_
+
+### 2026-12-24: dependency updates
+
+- Applied Dependabot pull requests 1-5 in one commit (16 web packages, 14 Python packages, jsdom 31, jest-dom 8, uv_build below 0.15). Pull requests 2 and 4 conflicted with 1, so merging them one by one was not practical.
+- `langgraph-sdk` now uses `meteorjson`, a temporary fork of `orjson` by Trail of Bits (PyPI's provenance names their GitHub repository; they maintain it until 2027-05-31). `orjson` is still installed through `langsmith`.
+- fastembed 0.9.1 and 0.10.0 gave identical embeddings on 5 sample texts, so the index needs no rebuild.
+- Dependabot now ignores TypeScript 6.1 and later (D037). Its npm job failed, most likely because it tried TypeScript 7.1; its log was not read.
 
 ### 2026-12-24: fixes deployed
 

@@ -12,6 +12,10 @@ updates:
     schedule: { interval: monthly }
     groups:
       web: { patterns: ["*"], update-types: [minor, patch] }
+    ignore:
+      # typescript-eslint supports TypeScript below 6.1 only (D037). Remove when that changes.
+      - dependency-name: typescript
+        versions: [">=6.1"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

@@ -292,6 +292,7 @@ Short entries, newest last: context, decision, why, alternatives considered.
 ## D037: Web toolchain versions (2026-10-30, Phase 6)
 
 - **Decision:** React 19.3, Vite 8.3, Tailwind 4.3 (`@tailwindcss/vite`), Recharts 3.10, React Router 8.5, Vitest 5.0 + Testing Library + jsdom, Playwright 1.64, ESLint 10 + typescript-eslint 8.72, Prettier 3.9. **TypeScript is pinned to 6.0.x (`~6.0.3`), not 7.0**: typescript-eslint 8.72 supports TypeScript below 6.1 only (its peer range), checked with `npm view` on 2026-10-30.
+- **Update (2026-12-24):** minor versions moved on (Recharts 3.11, Vitest 5.1, Playwright 1.66, Prettier 3.10, typescript-eslint 8.77). The TypeScript limit is unchanged, so `.github/dependabot.yml` ignores 6.1 and later.
 - **Also:** fonts are self-hosted from `@fontsource` (Latin subsets only: Indonesian needs no other), so the app makes no request to Google Fonts; Recharts loads only when a bar or line chart is shown (its own 107 kB gzipped chunk); the main bundle is 93 kB gzipped.
 
 ## D038: The web app follows the API's choices (2026-10-30, Phase 6)
