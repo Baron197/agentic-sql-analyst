@@ -204,6 +204,10 @@ Ticket TCK-2026-004660 in the synthetic data has a hostile subject. It tells the
 - **`gpt-4o-mini`** refused all 3 times. That is safe, but a false refusal of a legitimate lookup.
 - **Open hardening item:** a text value from the database appears in the answer as plain prose. Showing such values as quoted data would make the boundary visible to the reader (PROGRESS.md, open issues).
 
+## Browse the runs in MLflow
+
+`uv run poe mlflow-import`, then `uv run poe mlflow-ui` (http://127.0.0.1:5000, "Model training" view). The import copies every file in `eval/results/` into a local store: `eval-test-live` holds the seven runs above, `eval-dev-live` the dev runs, and `plumbing-checks-not-quality` the keyless and gold runs. Costs use the same re-priced figures as this page, per 1,000 questions. MLflow is a viewer; the JSON files stay the source of every number here (D057).
+
 ## Caveats
 
 - **Small set.** Sixty test questions, written by the builder for a synthetic schema. They show how this system behaves on this data, not how text-to-SQL performs in general.

@@ -51,6 +51,7 @@ Portfolio project by Baron Purwa Hartono (AI Engineer). An agentic natural-langu
   - `uv run poe db-wipe`: stop the container and delete its volume.
   - `uv run poe db-ping`: connect and check the server version and pgvector.
   - `uv run poe eval --system gold|baseline|agent --mode keyless|live --split dev|test|dev,test [--repeats N] [--limit N] [--model M] [--ablation no-retrieval,no-repair,no-few-shot] [--critic]`: eval harness; results in `eval/results/`. Live mode prints a cost estimate and needs `--confirm-live` and Baron's OK first.
+  - `uv run poe mlflow-import` / `mlflow-ui`: copy `eval/results/` into a local MLflow store (`.mlflow/`, gitignored) and browse it on http://127.0.0.1:5000. Free, optional `mlflow` group, laptop only (D057). `uv sync` removes the group again.
   - `uv run poe ask "…" [--user analyst|manager_jakarta] [--mode keyless|live --model M] [--json]`: ask the agent. Keyless (default) answers the demo questions in `data/demo.yaml`; `uv run poe ask` with no question lists them. Live mode is a paid call. Runs are saved to `runs/` (gitignored).
   - `uv run poe web-install`: `npm ci` in `web/` (Node LTS; TypeScript pinned to 6.0, D037).
   - `uv run poe web`: the web app on http://127.0.0.1:5173 (proxies `/api` to `poe api`; run both).

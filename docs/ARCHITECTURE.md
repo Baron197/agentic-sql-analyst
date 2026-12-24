@@ -148,7 +148,7 @@ backend/src/sql_analyst/
   db/           schema.sql, views.sql, security.sql, app.sql, load.py, seed/
   dictionary/   loader and renderers for data/dictionary.yaml
   cli.py        `poe ask`
-eval/           run_eval.py, metrics.py, report.py, cases/, results/
+eval/           run_eval.py, metrics.py, report.py, mlflow_import.py (optional viewer), cases/, results/
 web/src/        pages/, components/, api/
 infra/          Dockerfiles, docker-compose.prod.yml, Caddyfile, make-env.sh, smoke_public.py
 data/           dictionary.yaml, examples.yaml, demo.yaml, recorded_runs.json, eval_summary.json

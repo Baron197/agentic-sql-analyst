@@ -461,3 +461,16 @@ Short entries, newest last: context, decision, why, alternatives considered.
 - **Decision:** a semaphore allows two checks at a time. A sign-in that waits more than one second gets a 503 `sign_in_busy` with `Retry-After`. The in-memory limiter also forgets keys with no recent hit.
 - **Why:** it bounds the memory whatever the source of the requests, without weakening the hash. The public demo uses one-click sign-in, which checks no password, so visitors are not affected.
 - **Alternatives:** a limit per IP address (needs trusted proxy headers, and an attacker can use many addresses); cheaper argon2 settings (weaker hashes).
+
+## D057: MLflow as an optional local viewer for eval results (2026-12-25)
+
+- **Context:** 14 result files sit in `eval/results/`, and comparing systems meant opening them one by one or reading EVAL_RESULTS.
+- **Decision:** `poe mlflow-import` copies the files into a local MLflow store (SQLite in `.mlflow/`, gitignored), one MLflow run per file; `poe mlflow-ui` serves it on 127.0.0.1. MLflow is a uv dependency group that is not installed by default, so the images and CI don't carry its 60 packages.
+  - The JSON files stay the source of every published number. A test checks that the import matches `data/eval_summary.json`.
+  - Keyless and gold runs go to an experiment named `plumbing-checks-not-quality`, so they are never charted next to live scores.
+  - Costs are re-priced from token counts (D053) and logged per 1,000 questions, because MLflow shows two decimals.
+  - Importing again skips unchanged files and replaces a run whose file, prices, or mapping changed.
+  - MLflow's usage telemetry is turned off in both tasks.
+- **Why:** side-by-side charts with little code, and nothing added to the 2 GB server.
+- **Limits:** CI skips the test that writes to a real MLflow store, because the group isn't installed there; run it with `uv run --group mlflow poe test`. The run duration shows as 0, because the files don't record an end time.
+- **Alternatives:** log to MLflow from inside `run_eval.py` (makes the harness depend on it, and past runs would still need an import); run MLflow on the server (memory, and another page to secure); use MLflow, Langfuse, or LangSmith to trace the agent (a separate question, still on the roadmap); the prompt and model registries (prompts are in git, and there is no model of our own to register).

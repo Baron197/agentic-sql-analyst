@@ -47,7 +47,7 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Push the dependency updates (needs his OK), check CI, then update the server the usual way (build and up; no `.env` change or re-seed). Dependabot should then close its pull requests 1-5. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", but the same stack started and passed the smoke test locally. Re-run its failed job; if it fails again, read the log (needs his GitHub login).
+1. Push the MLflow commit (needs his OK) and check CI. Update the server to at least `4ec5f98` the usual way (build and up; no `.env` change or re-seed), then run the free smoke test; the MLflow commit changes nothing on the server. Dependabot closed its pull requests 1-4; close 5 without merging, since its change is already in main. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", but the same stack started and passed the smoke test locally. Re-run its failed job; if it fails again, read the log (needs his GitHub login).
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -60,8 +60,15 @@ Server housekeeping, Baron's to do when he wants: AWS Free plan credits and the 
 
 _(newest first: date, what was done, decisions, issues)_
 
+### 2026-12-25: MLflow viewer for eval results
+
+- Baron asked for MLflow on the eval results. Added `eval/mlflow_import.py`, the tasks `mlflow-import` and `mlflow-ui`, an optional `mlflow` dependency group, tests, and a README screenshot (D057). No existing package changed version in `uv.lock`.
+- Imported all 14 result files and checked the page in a browser. The first page load right after the server started got stuck once on a script file; a reload fixed it. MLflow 3.19.0 also logged one error in its own Assistant panel at startup, which this project doesn't use.
+- No paid calls.
+
 ### 2026-12-24: dependency updates
 
+- Pushed as `4ec5f98`; CI passed (backend, web, docker).
 - Applied Dependabot pull requests 1-5 in one commit (16 web packages, 14 Python packages, jsdom 31, jest-dom 8, uv_build below 0.15). Pull requests 2 and 4 conflicted with 1, so merging them one by one was not practical.
 - `langgraph-sdk` now uses `meteorjson`, a temporary fork of `orjson` by Trail of Bits (PyPI's provenance names their GitHub repository; they maintain it until 2027-05-31). `orjson` is still installed through `langsmith`.
 - fastembed 0.9.1 and 0.10.0 gave identical embeddings on 5 sample texts, so the index needs no rebuild.

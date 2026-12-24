@@ -38,3 +38,6 @@ Thumbs.db
 # Agent runs (Phase 4 JSONL run store) and the local embedding-model cache
 runs/
 .cache/
+
+# Local MLflow copy of the eval results (rebuild with `poe mlflow-import`)
+.mlflow/

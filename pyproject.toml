@@ -37,6 +37,9 @@ dev = [
     "check-jsonschema>=0.30",
     "httpx>=0.28",
 ]
+# Optional: compare eval results in MLflow on a laptop (D057). Not installed by default, in CI,
+# or in the images; `poe mlflow-import` and `poe mlflow-ui` add it.
+mlflow = ["mlflow>=3.19,<4"]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.15"]
@@ -159,3 +162,13 @@ cmd = "python -m eval.summary"
 [tool.poe.tasks.eval]
 help = "Run the evaluation harness: --system gold|baseline --mode keyless|live --split dev|test (see eval/run_eval.py)"
 cmd = "python -m eval.run_eval"
+
+[tool.poe.tasks.mlflow-import]
+help = "Copy eval/results/ into a local MLflow store in .mlflow/ (free; installs the optional mlflow group)"
+cmd = "uv run --group mlflow python -m eval.mlflow_import"
+env = { MLFLOW_DISABLE_TELEMETRY = "true" }
+
+[tool.poe.tasks.mlflow-ui]
+help = "Browse and compare the imported eval runs on http://127.0.0.1:5000 (this machine only)"
+cmd = "uv run --group mlflow mlflow server --backend-store-uri sqlite:///.mlflow/mlflow.db --host 127.0.0.1 --port 5000"
+env = { MLFLOW_DISABLE_TELEMETRY = "true" }

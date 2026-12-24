@@ -72,6 +72,10 @@ Test split, 60 questions × 3 repeats, `gpt-6-luna`, run on 2026-11-01. Full tab
 
 **Read real answers:** [docs/RECORDED_RUNS.md](docs/RECORDED_RUNS.md) has live runs recorded in the app with `gpt-6-luna` (English and Indonesian; three refusals: a write, a request for personal data, and a date outside the data), each with its SQL, rows, tokens, and cost. They are hand-picked examples, not a benchmark.
 
+**Compare the runs in MLflow (optional, free).** `uv run poe mlflow-import` copies the committed result files into a local MLflow store, and `uv run poe mlflow-ui` opens it on http://127.0.0.1:5000. It runs on a laptop only: the deployed app and CI don't install it (D057). The means below are the 2026-11-01 and 2026-11-02 test runs, 60 questions × 3 repeats; MLflow keeps the standard deviations in their own `std` section. Differences under about 5 points are noise.
+
+![MLflow comparing execution accuracy across the seven test-split runs](docs/screenshots/mlflow-eval-compare.png)
+
 ## Run it locally (keyless)
 
 Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running), [uv](https://docs.astral.sh/uv/getting-started/installation/), [Node.js LTS](https://nodejs.org/), and Git. Ports 5432, 8000, and 5173 must be free.
@@ -99,7 +103,7 @@ uv run poe                # every task
 
 ## Design decisions and trade-offs
 
-Every non-obvious choice is in [docs/DECISIONS.md](docs/DECISIONS.md) (56 entries, each with the alternatives considered). The main ones:
+Every non-obvious choice is in [docs/DECISIONS.md](docs/DECISIONS.md) (57 entries, each with the alternatives considered). The main ones:
 
 - **Safety and evaluation before the agent.** The validator, read-only role, and row-level security were built and attacked before any model code; the eval harness and a single-prompt baseline came before the agent, so every agent feature was measured against it.
 - **Row-level security in Postgres, not in the prompt** (D012, D013). The region scope is HMAC-signed per transaction, so even SQL that slipped past every other layer sees only its own region. A missing or forged scope returns zero rows.
