@@ -47,7 +47,7 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Push the MLflow commit (needs his OK) and check CI. Update the server to at least `4ec5f98` the usual way (build and up; no `.env` change or re-seed), then run the free smoke test; the MLflow commit changes nothing on the server. Dependabot closed its pull requests 1-4; close 5 without merging, since its change is already in main. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", but the same stack started and passed the smoke test locally. Re-run its failed job; if it fails again, read the log (needs his GitHub login).
+1. Update the server to at least `4ec5f98` the usual way (build and up; no `.env` change or re-seed), then run the free smoke test; the MLflow commit changes nothing on the server. Dependabot closed its pull requests 1-4; close 5 without merging, since its change is already in main. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", but the same stack started and passed the smoke test locally. Re-run its failed job; if it fails again, read the log (needs his GitHub login).
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -64,6 +64,7 @@ _(newest first: date, what was done, decisions, issues)_
 
 - Baron asked for MLflow on the eval results. Added `eval/mlflow_import.py`, the tasks `mlflow-import` and `mlflow-ui`, an optional `mlflow` dependency group, tests, and a README screenshot (D057). No existing package changed version in `uv.lock`.
 - Imported all 14 result files and checked the page in a browser. The first page load right after the server started got stuck once on a script file; a reload fixed it. MLflow 3.19.0 also logged one error in its own Assistant panel at startup, which this project doesn't use.
+- Pushed as `7a47c25` after Baron's OK. The local study guide (not in git) now covers MLflow, and how a production setup would differ.
 - No paid calls.
 
 ### 2026-12-24: dependency updates

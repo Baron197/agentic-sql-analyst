@@ -65,8 +65,8 @@ class RunRecord(BaseModel):
 def to_record(path: Path) -> RunRecord:
     """Map a result file to an MLflow run: means, plus `std/` metrics when it was repeated.
 
-    Cost is per 1,000 questions,
-    because MLflow shows two decimals and one question costs well under a cent.
+    Cost is per 1,000 questions, because MLflow shows two decimals and one question costs
+    well under a cent.
     """
     r = load(path)
     meta = r["meta"]
