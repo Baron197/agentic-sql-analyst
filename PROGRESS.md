@@ -47,7 +47,7 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Push the 2026-12-23 fixes (needs his OK), then update the server (DEPLOYMENT.md, "Deploy a new version"), so the live site gets them. If SSH times out, his home IP changed: set the SSH rule of the `launch-wizard-2` security group to "My IP" again. No `.env` change or re-seed is needed.
+1. Look through the 6 pull requests Dependabot opened on 2026-12-24 (rapidfuzz 4, jsdom 31, and jest-dom 8 are major versions; the rapidfuzz one showed 2 of 3 CI jobs passed). Merge only green ones, with his OK. Its npm job also fails: the log needs his GitHub login. Unconfirmed guess: it tries to raise TypeScript, which is pinned to 6.0 (D037); if so, add an `ignore` rule to `.github/dependabot.yml`.
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -59,6 +59,10 @@ Server housekeeping, Baron's to do when he wants: AWS Free plan credits and the 
 ## Session log
 
 _(newest first: date, what was done, decisions, issues)_
+
+### 2026-12-24: fixes deployed
+
+- Pushed `c2ae0b8`; CI passed (backend, web, docker). Baron updated the server. The free smoke test passed (7 checks), and the live JS and CSS files are identical to the local build of `c2ae0b8`. No paid question was asked, so the new run recording and sign-in limit were tested locally, not on the live site.
 
 ### 2026-12-23: project review and fixes
 
