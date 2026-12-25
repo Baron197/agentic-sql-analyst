@@ -47,7 +47,7 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Update the server to at least `4ec5f98` the usual way (build and up; no `.env` change or re-seed), then run the free smoke test; the MLflow commit changes nothing on the server. Dependabot closed its pull requests 1-4; close 5 without merging, since its change is already in main. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", most likely for the port 443 reason fixed on 2026-12-25 (its own log was not read). Once that fix is on main, comment `@dependabot rebase` on it and check its CI.
+1. Update the server to `main` at `fb37753` or later the usual way (build and up; no `.env` change or re-seed), then run the free smoke test (`uv run python infra/smoke_public.py --url https://arunika-sql.duckdns.org`). It picks up the 2026-12-24 dependency updates and rapidfuzz 4. Close pull request 5 without merging: its change is already in main.
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -59,6 +59,12 @@ Server housekeeping, Baron's to do when he wants: AWS Free plan credits and the 
 ## Session log
 
 _(newest first: date, what was done, decisions, issues)_
+
+### 2026-12-25: rapidfuzz 4 (pull request 6)
+
+- Baron rebased and merged Dependabot's pull request 6: rapidfuzz 3.14.6 to 4.0.1, `uv.lock` only (merge commit `fb37753`). The pull request's CI passed (backend, web, docker).
+- Checked before merging: `match_values` gave identical output on both versions for 1,268 inputs (the eval and few-shot questions, typo variants, and misspelled database values), on x86 and on emulated ARM. Version 4 adds ARM-specific code, and the server is ARM while CI is x86. Speed was not measured.
+- The server does not have this yet; see Next step 1.
 
 ### 2026-12-25: CI docker job fixed
 
