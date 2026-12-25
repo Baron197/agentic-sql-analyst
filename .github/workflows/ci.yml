@@ -105,6 +105,10 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Not 80 and 443: port 443 is sometimes already taken on GitHub's machines.
+    env:
+      HTTP_PORT: "18080"
+      HTTPS_PORT: "18443"
     steps:
       - uses: actions/checkout@v7
       # Set in a step: the runner context isn't available in a job's env block.
@@ -119,7 +123,7 @@ jobs:
       - name: Start the stack
         run: infra/compose.sh up -d --wait
       - name: Smoke test through Caddy (keyless)
-        run: python3 infra/smoke_public.py --url http://127.0.0.1 --ask
+        run: python3 infra/smoke_public.py --url http://127.0.0.1:18080 --ask
       - name: Logs
         if: failure()
         run: infra/compose.sh logs --tail 100

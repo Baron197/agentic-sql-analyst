@@ -40,14 +40,14 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 - The no-data refusal rule (D040) over-fired once on test (t010, a partly covered year) and the agent once grouped by `region_id` for a city question (t018). Add dev cases for both before any fix (D044).
 - The answer step writes its prompt to the cache and never reads it back (it contains the result rows): $0.0318 of the agent's $0.0912 on test (re-priced, D053). A cache-friendlier answer prompt is a possible saving, not measured.
 - The embedding model downloads from Hugging Face on the first `index-build` (unauthenticated; ~220 MB). On Windows, huggingface_hub warns that symlinks are unsupported; the poe tasks silence the warning and caching still works.
-- **Recurring (2026-10-29, 2026-10-30, 2026-11-11, 2026-12-16, 2026-12-23):** Docker Desktop 4.80 on this machine crashed at startup because of leftover AF_UNIX socket files that Windows refuses to delete (error 1920). Workaround used on 2026-10-29: quit Docker Desktop and rename the folders aside: `%LOCALAPPDATA%\Docker\run` and `%LOCALAPPDATA%\docker-secrets-engine` (now `*.stale-20261029*`). They can be deleted after a reboot. If Docker fails to start again with "The file cannot be accessed by the system", repeat that. Quitting Docker Desktop normally (not killing it) should avoid it, but it happened again on 2026-10-30 after a normal session end (folders renamed to `*.stale-20261030`), on 2026-11-11 (`*.stale-20261111`), on 2026-12-16 (`*.stale-20261216`), and on 2026-12-23 (`*.stale-20261223`). The crash is in Docker's "Inference manager" (Docker Model Runner); turning that feature off in Docker Desktop settings may stop it. That is Baron's call, since it changes his Docker configuration.
+- **Recurring (2026-10-29, 2026-10-30, 2026-11-11, 2026-12-16, 2026-12-23, 2026-12-25):** Docker Desktop 4.80 on this machine crashed at startup because of leftover AF_UNIX socket files that Windows refuses to delete (error 1920). Workaround used on 2026-10-29: quit Docker Desktop and rename the folders aside: `%LOCALAPPDATA%\Docker\run` and `%LOCALAPPDATA%\docker-secrets-engine` (now `*.stale-20261029*`). They can be deleted after a reboot. If Docker fails to start again with "The file cannot be accessed by the system", repeat that. Quitting Docker Desktop normally (not killing it) should avoid it, but it happened again on 2026-10-30 after a normal session end (folders renamed to `*.stale-20261030`), on 2026-11-11 (`*.stale-20261111`), on 2026-12-16 (`*.stale-20261216`), on 2026-12-23 (`*.stale-20261223`), and on 2026-12-25 after a restart (`*.stale-20261225`). The crash is in Docker's "Inference manager" (Docker Model Runner); turning that feature off in Docker Desktop settings may stop it. That is Baron's call, since it changes his Docker configuration.
 
 - `orjson` 3.13.0 and `pillow` 13.0.0 (both indirect: LangGraph/LangSmith and fastembed) have published advisories with no fixed release on 2026-12-23. Upgrade when one appears; Dependabot will propose it.
 
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Update the server to at least `4ec5f98` the usual way (build and up; no `.env` change or re-seed), then run the free smoke test; the MLflow commit changes nothing on the server. Dependabot closed its pull requests 1-4; close 5 without merging, since its change is already in main. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", but the same stack started and passed the smoke test locally. Re-run its failed job; if it fails again, read the log (needs his GitHub login).
+1. Update the server to at least `4ec5f98` the usual way (build and up; no `.env` change or re-seed), then run the free smoke test; the MLflow commit changes nothing on the server. Dependabot closed its pull requests 1-4; close 5 without merging, since its change is already in main. Pull request 6 (rapidfuzz 4) is on hold: its CI failed at "Start the stack", most likely for the port 443 reason fixed on 2026-12-25 (its own log was not read). Once that fix is on main, comment `@dependabot rebase` on it and check its CI.
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -59,6 +59,11 @@ Server housekeeping, Baron's to do when he wants: AWS Free plan credits and the 
 ## Session log
 
 _(newest first: date, what was done, decisions, issues)_
+
+### 2026-12-25: CI docker job fixed
+
+- The docker job failed on `f396b97`, a notes-only commit. The log Baron downloaded says why: "failed to bind host port 0.0.0.0:443/tcp: address already in use". Something on GitHub's machine already held port 443 (what it was is not in the log); the API and database were healthy.
+- The job now publishes ports 18080 and 18443. The server still uses 80 and 443.
 
 ### 2026-12-25: MLflow viewer for eval results
 
