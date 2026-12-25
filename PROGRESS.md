@@ -47,7 +47,7 @@ Updated by Claude at the end of every session. A fresh chat continues from here.
 ## Next step
 
 All 10 phases (0–9) are done. Baron's steps, none needed for the code:
-1. Update the server to `main` at `fb37753` or later the usual way (build and up; no `.env` change or re-seed), then run the free smoke test (`uv run python infra/smoke_public.py --url https://arunika-sql.duckdns.org`). It picks up the 2026-12-24 dependency updates and rapidfuzz 4. Close pull request 5 without merging: its change is already in main.
+1. Nothing to deploy: the server was updated on 2026-12-25 and has rapidfuzz 4 and the 2026-12-24 dependency updates. No Dependabot pull request that was open before then is left (5 was closed, 6 merged).
 2. Set the two spending alerts (DEPLOYMENT "Spending alerts": an AWS budget, an OpenAI hard monthly limit on the server's project).
 3. Record the demo video from `docs/DEMO_VIDEO_SCRIPT.md` (live questions, about $0.001 each), then link it from the README.
 4. Post on LinkedIn from `portfolio/LINKEDIN_POST.md` (local, not in git), and update the website and CV in the separate Website chat (BUILD_GUIDE §13).
@@ -64,7 +64,7 @@ _(newest first: date, what was done, decisions, issues)_
 
 - Baron rebased and merged Dependabot's pull request 6: rapidfuzz 3.14.6 to 4.0.1, `uv.lock` only (merge commit `fb37753`). The pull request's CI passed (backend, web, docker).
 - Checked before merging: `match_values` gave identical output on both versions for 1,268 inputs (the eval and few-shot questions, typo variants, and misspelled database values), on x86 and on emulated ARM. Version 4 adds ARM-specific code, and the server is ARM while CI is x86. Speed was not measured.
-- The server does not have this yet; see Next step 1.
+- Baron updated the server the same day. Database, API and web are healthy, and the free smoke test (`infra/smoke_public.py`, no question asked) passes on the public site. No live question was run after the update (paid).
 
 ### 2026-12-25: CI docker job fixed
 
