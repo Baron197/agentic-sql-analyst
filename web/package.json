@@ -22,7 +22,7 @@
     "screenshots": "playwright test screenshots"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.3.2",
+    "@fontsource/inter": "^6.0.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
     "react": "^19.3.1",
